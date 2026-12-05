@@ -1,0 +1,28 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: n11-fashion-fe
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      # Chế độ mặc định: gọi Spring Boot đang chạy ở máy local (localhost:8080)
+      # Nếu chạy chung Docker network với container BE, đổi thành http://<ten-service-be>:8080
+      API_PROXY_TARGET: ${API_PROXY_TARGET:-http://host.docker.internal:8080}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - default
+      # Nếu Backend của bạn đang chạy trong 1 Docker network có sẵn, hãy bỏ comment 2 dòng dưới
+      # và đổi `backend-net` thành tên network thật (xem bằng `docker network ls`):
+      # - backend_shared
+
+networks:
+  default:
+    name: n11-fashion-net
+  backend_shared:
+    external: true
+    name: ${BE_DOCKER_NETWORK:-backend-shop-backend}
